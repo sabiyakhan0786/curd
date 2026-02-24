@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CRUD App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 350px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 65%;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .add-btn {
+            padding: 8px 10px;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .add-btn:hover {
+            background: #5a67d8;
+        }
+
+        .user-item {
+            margin-top: 10px;
+            padding: 8px;
+            background: #f4f4f4;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .actions button {
+            margin-left: 5px;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .edit-btn {
+            background: orange;
+            color: white;
+        }
+
+        .delete-btn {
+            background: red;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: darkorange;
+        }
+
+        .delete-btn:hover {
+            background: darkred;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>✨ CRUD App</h2>
+
+    <input type="text" id="name" placeholder="Enter name">
+    <button class="add-btn" onclick="addUser()">Add</button>
+
+    <div id="userList"></div>
+</div>
+
+<script>
+async function addUser() {
+    const name = document.getElementById("name").value;
+
+    if (!name) return alert("Please enter name");
+
+    await fetch("http://localhost:5000/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name })
+    });
+
+    document.getElementById("name").value = "";
+    loadUsers();
+}
+
+async function loadUsers() {
+    const res = await fetch("http://localhost:5000/users");
+    const data = await res.json();
+
+    const list = document.getElementById("userList");
+    list.innerHTML = "";
+
+    data.forEach((user, index) => {
+        const div = document.createElement("div");
+        div.className = "user-item";
+
+        div.innerHTML = `
+            <span>${user.name}</span>
+            <div class="actions">
+                <button class="edit-btn" onclick="updateUser(${index})">Edit</button>
+                <button class="delete-btn" onclick="deleteUser(${index})">Delete</button>
+            </div>
+        `;
+
+        list.appendChild(div);
+    });
+}
+
+async function deleteUser(index) {
+    await fetch(`http://localhost:5000/users/${index}`, {
+        method: "DELETE"
+    });
+    loadUsers();
+}
+
+async function updateUser(index) {
+    const newName = prompt("Enter new name:");
+    if (!newName) return;
+
+    await fetch(`http://localhost:5000/users/${index}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newName })
+    });
+
+    loadUsers();
+}
+
+loadUsers();
+</script>
+
+</body>
+</html>
